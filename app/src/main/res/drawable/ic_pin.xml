@@ -1,9 +1,18 @@
+<!-- Monochrome stack for notification icons and the Quick Settings tile. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M16,9V4l1,0c0.55,0 1,-0.45 1,-1v0c0,-0.55 -0.45,-1 -1,-1H7C6.450,2 6,2.45 6,3v0c0,0.55 0.45,1 1,1l1,0v5c0,1.66 -1.34,3 -3,3h0v2h5.97v7l1,1l1,-1v-7H19v-2h0C17.34,12 16,10.66 16,9z" />
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="120" android:viewportHeight="120">
+    <group android:translateX="-8" android:translateY="-18">
+        <group android:pivotX="73" android:pivotY="80" android:rotation="10">
+            <path android:fillColor="#FFFFFFFF" android:fillAlpha="0.55"
+                android:pathData="M92,37 H100 Q110,37 110,47 V111 Q110,121 100,121 H61 L88,105 Z" />
+        </group>
+        <group android:pivotX="66" android:pivotY="78" android:rotation="-10">
+            <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+                android:pathData="M34,33 H94 Q103,33 103,42 V98 L82,119 H34 Q25,119 25,110 V42 Q25,33 34,33 Z
+                    M43,57 H85 A4,4 0,0 1,85,65 H43 A4,4 0,0 1,43,57 Z
+                    M43,75 H85 A4,4 0,0 1,85,83 H43 A4,4 0,0 1,43,75 Z
+                    M43,93 H64 A4,4 0,0 1,64,101 H43 A4,4 0,0 1,43,93 Z" />
+        </group>
+    </group>
 </vector>

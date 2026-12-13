@@ -1,0 +1,27 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="72dp" android:height="72dp"
+    android:viewportWidth="144" android:viewportHeight="144">
+    <!-- A1. The summary illustration and adaptive icon share this artwork. -->
+    <group android:translateX="4" android:translateY="-6">
+        <group android:pivotX="73" android:pivotY="80" android:rotation="10">
+            <path android:fillColor="#BA512C"
+                android:pathData="M45,40 H101 Q111,40 111,50 V114 Q111,124 101,124 H45 Q35,124 35,114 V50 Q35,40 45,40 Z" />
+            <path android:fillColor="#FF895F"
+                android:pathData="M44,37 H100 Q110,37 110,47 V111 Q110,121 100,121 H44 Q34,121 34,111 V47 Q34,37 44,37 Z" />
+        </group>
+        <group android:pivotX="66" android:pivotY="78" android:rotation="-10">
+            <path android:pathData="M34,33 H94 Q103,33 103,42 V98 L82,119 H34 Q25,119 25,110 V42 Q25,33 34,33 Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient android:type="linear"
+                        android:startX="0" android:startY="0" android:endX="144" android:endY="144"
+                        android:startColor="#FFFCEF" android:endColor="#FFE4BA" />
+                </aapt:attr>
+            </path>
+            <path android:fillColor="#DEB487"
+                android:pathData="M82,119 V105 Q82,98 89,98 H103 Z" />
+            <path android:strokeColor="#BC9671" android:strokeWidth="4" android:strokeLineCap="round"
+                android:pathData="M41,70 H88 M41,82 H88 M41,94 H66" />
+        </group>
+    </group>
+</vector>

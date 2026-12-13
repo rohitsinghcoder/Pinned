@@ -10,13 +10,10 @@ import android.provider.Settings
 import android.text.format.DateFormat
 import android.text.format.DateUtils
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -30,7 +27,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -39,9 +35,7 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -75,16 +69,18 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Menu
-import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FabPosition
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -100,14 +96,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePicker
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -121,7 +112,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
@@ -238,58 +228,6 @@ internal fun bottomSafePadding(): Dp =
     WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding().coerceAtLeast(24.dp)
 
 @Composable
-internal fun surfaceHairline(theme: ThemeMode): Color =
-    if (theme == ThemeMode.Amoled) Color(0xFF252525)
-    else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
-
-@Composable
-internal fun PinnedTheme(mode: ThemeMode, content: @Composable () -> Unit) {
-    val dark = when (mode) {
-        ThemeMode.System -> isSystemInDarkTheme()
-        ThemeMode.Light -> false
-        ThemeMode.Dark, ThemeMode.Amoled -> true
-    }
-    val ctx = LocalContext.current
-    val base = when {
-        Build.VERSION.SDK_INT >= 31 -> if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
-        dark -> darkColorScheme()
-        else -> lightColorScheme()
-    }
-    // AMOLED: true black behind everything, with near-black steps so cards stay visible.
-    val scheme = if (mode == ThemeMode.Amoled) base.copy(
-        background = Color.Black,
-        surface = Color.Black,
-        surfaceContainerLowest = Color.Black,
-        surfaceContainerLow = Color(0xFF0B0B0B),
-        surfaceContainer = Color(0xFF111111),
-        surfaceContainerHigh = Color(0xFF181818),
-        surfaceContainerHighest = Color(0xFF202020),
-    ) else base
-
-    // Keep status/navigation bar icons readable when the app theme differs from the system's.
-    val activity = LocalContext.current as? ComponentActivity
-    if (activity != null) {
-        DisposableEffect(dark) {
-            val transparent = android.graphics.Color.TRANSPARENT
-            val style = if (dark) SystemBarStyle.dark(transparent) else SystemBarStyle.light(transparent, transparent)
-            activity.enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
-            onDispose {}
-        }
-    }
-
-    val animated = scheme.copy(
-        primary = animateColorAsState(scheme.primary, label = "primary").value,
-        surface = animateColorAsState(scheme.surface, label = "surface").value,
-        surfaceContainer = animateColorAsState(scheme.surfaceContainer, label = "container").value,
-        surfaceContainerLow = animateColorAsState(scheme.surfaceContainerLow, label = "low").value,
-        surfaceContainerHigh = animateColorAsState(scheme.surfaceContainerHigh, label = "high").value,
-        onSurface = animateColorAsState(scheme.onSurface, label = "onSurface").value,
-        onSurfaceVariant = animateColorAsState(scheme.onSurfaceVariant, label = "onSurfaceVariant").value,
-    )
-    MaterialTheme(colorScheme = animated, content = content)
-}
-
-@Composable
 private fun PinnedApp(
     resumeTick: Int,
     theme: ThemeMode,
@@ -302,7 +240,16 @@ private fun PinnedApp(
     val snackbar = remember { SnackbarHostState() }
     val pins = remember { mutableStateListOf<Pin>().apply { addAll(Store.load(ctx)) } }
     val history = remember { mutableStateListOf<Done>().apply { addAll(Store.loadDone(ctx)) } }
-    var historyOpen by remember { mutableStateOf(false) }
+    var timedOnly by rememberSaveable { mutableStateOf(false) }
+    var searching by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    fun closeSearch() {
+        searching = false
+        query = ""
+    }
+    BackHandler(searching) { closeSearch() }
+    BackHandler(timedOnly && !searching) { timedOnly = false }
+    var historyOpen by rememberSaveable { mutableStateOf(false) }
     var appearanceOpen by remember { mutableStateOf(false) }
     var composerOpen by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Pin?>(null) }
@@ -318,6 +265,10 @@ private fun PinnedApp(
             editing = null
             draftPrefill = launchDraft
             historyOpen = false
+            appearanceOpen = false
+            quickTimerPin = null
+            confirming = null
+            closeSearch()
             composerOpen = true
             onDraftConsumed()
         }
@@ -335,14 +286,17 @@ private fun PinnedApp(
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     var nowTick by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    val hasActiveReminder = pins.any { it.remindAt != null && it.remindAt > nowTick }
+    val timedPins = pins.filter { (it.remindAt ?: 0L) > nowTick }
+    val hasActiveReminder = timedPins.isNotEmpty()
 
-    // Keep reminder badges live (1s cadence when a timer is within 10 min, 30s otherwise).
-    LaunchedEffect(hasActiveReminder, pins.toList()) {
-        while (hasActiveReminder) {
-            val soonest = pins.mapNotNull { it.remindAt }.filter { it > nowTick }.minOrNull() ?: break
-            val interval = if (soonest - nowTick <= 10 * 60_000L) 1_000L else 30_000L
-            delay(interval)
+    // Keep relative times and the day summary current even without a scheduled pin.
+    val soonest = timedPins.mapNotNull { it.remindAt }.minOrNull()
+    LaunchedEffect(soonest) {
+        while (true) {
+            val now = System.currentTimeMillis()
+            val nextMinute = 60_000L - now % 60_000L
+            val untilDue = soonest?.minus(now) ?: Long.MAX_VALUE
+            delay(if (untilDue <= 600_000L) 1_000L else minOf(nextMinute, untilDue - 600_000L))
             nowTick = System.currentTimeMillis()
         }
     }
@@ -413,7 +367,7 @@ private fun PinnedApp(
                 actionLabel = "Undo",
                 duration = SnackbarDuration.Short
             )
-            if (result == SnackbarResult.ActionPerformed) {
+            if (result == SnackbarResult.ActionPerformed && pins.none { it.id == pin.id }) {
                 val restored = if (pin.remindAt != null && pin.remindAt <= System.currentTimeMillis()) {
                     pin.copy(remindAt = null)
                 } else pin
@@ -429,12 +383,17 @@ private fun PinnedApp(
 
     // Brings a completed pin back to the top of the list and the notification shade.
     fun restore(item: Done) {
-        history.remove(item)
+        snackbar.currentSnackbarData?.dismiss()
+        timedOnly = false
+        closeSearch()
+        if (!history.remove(item)) return
         Store.saveDone(ctx, history.toList())
         val pin = item.pin.copy(remindAt = null)
         pins.add(0, pin)
         persist()
         Notifier.show(ctx, pin, silent = false)
+        historyOpen = false
+        scope.launch { listState.scrollToItem(0) }
     }
 
     // Called once the user confirms: show the check for a beat, then remove.
@@ -449,6 +408,9 @@ private fun PinnedApp(
 
     fun save(title: String, note: String, remindAt: Long?) {
         val current = editing
+        closeSearch()
+        if (remindAt == null) timedOnly = false
+        if (current == null) scope.launch { listState.scrollToItem(0) }
         val pin = if (current == null) {
             Pin(Store.nextId(ctx), title, note, System.currentTimeMillis(), remindAt).also { pins.add(0, it) }
         } else {
@@ -474,42 +436,50 @@ private fun PinnedApp(
     }
 
     val bottomSafe = bottomSafePadding()
-    val hairline = surfaceHairline(theme)
-    val timedCount = pins.count { it.remindAt != null && it.remindAt > nowTick }
+    val hairline = MaterialTheme.colorScheme.outlineVariant
+    val filtered = (if (timedOnly) timedPins else pins).filter { it.matches(query) }
+    val today = startOfDay()
+    val doneToday = history.count { it.doneAt >= today }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         snackbarHost = { SnackbarHost(snackbar, modifier = Modifier.padding(bottom = bottomSafe)) },
+        floatingActionButtonPosition = FabPosition.Center,
         floatingActionButton = {
-            FloatingActionButton(
+            ExtendedFloatingActionButton(
                 onClick = { editing = null; draftPrefill = null; composerOpen = true },
-                shape = RoundedCornerShape(20.dp),
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.padding(bottom = (bottomSafe - 16.dp).coerceAtLeast(0.dp)),
+                shape = CircleShape,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.padding(bottom = (bottomSafe - 12.dp).coerceAtLeast(0.dp)),
             ) {
-                Icon(Icons.Rounded.Add, contentDescription = "Pin something")
+                Icon(Icons.Rounded.Add, contentDescription = null)
+                Spacer(Modifier.size(8.dp))
+                Text("New pin", style = MaterialTheme.typography.titleMedium)
             }
         }
     ) { padding ->
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().then(if (searching) Modifier.imePadding() else Modifier),
             contentPadding = PaddingValues(
-                start = 20.dp,
-                end = 20.dp,
-                top = padding.calculateTopPadding() + 24.dp,
+                start = 18.dp, end = 18.dp,
+                top = padding.calculateTopPadding() + 14.dp,
                 bottom = bottomSafe + 104.dp,
             ),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item(key = "header") {
-                Header(
-                    count = pins.size,
-                    timedCount = timedCount,
-                    onDoneHistory = { historyOpen = true },
-                    onAppearance = { appearanceOpen = true },
-                )
+                if (searching) {
+                    PinSearch(query, { query = it }, ::closeSearch)
+                } else {
+                    BoardHeader(onSearch = { searching = true }, onAppearance = { appearanceOpen = true })
+                }
+            }
+            if (!searching) {
+                item(key = "summary") {
+                    DailySummary(nowTick, pins.size, doneToday) { historyOpen = true }
+                }
             }
 
             if (!notificationsOn) {
@@ -579,11 +549,14 @@ private fun PinnedApp(
                 }
             }
 
-            if (pins.isEmpty()) {
-                item(key = "empty") { EmptyState() }
+            item(key = "filters") {
+                BoardTabs(timedOnly, timedPins.size, { timedOnly = it }, { historyOpen = true })
+            }
+            if (filtered.isEmpty()) {
+                item(key = "empty") { EmptyState(query.isNotBlank(), timedOnly) }
             }
 
-            items(pins, key = { it.id }) { pin ->
+            items(filtered, key = { it.id }) { pin ->
                 val dragging = pin.id == draggingId
                 val lift by animateFloatAsState(if (dragging) 1f else 0f, label = "lift")
                 PinRow(
@@ -599,9 +572,10 @@ private fun PinnedApp(
                             scaleX = 1f + 0.03f * lift
                             scaleY = 1f + 0.03f * lift
                             shadowElevation = 12.dp.toPx() * lift
-                            shape = RoundedCornerShape(26.dp)
+                            shape = RoundedCornerShape(22.dp)
                         }
-                        .pointerInput(pin.id) {
+                        .pointerInput(pin.id, timedOnly, searching) {
+                            if (timedOnly || searching) return@pointerInput
                             detectDragGesturesAfterLongPress(
                                 onDragStart = {
                                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -678,72 +652,12 @@ private fun PinnedApp(
 }
 
 @Composable
-private fun Header(count: Int, timedCount: Int, onDoneHistory: () -> Unit, onAppearance: () -> Unit) {
-    Row(Modifier.padding(start = 4.dp, top = 24.dp, bottom = 14.dp)) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                "Pinned",
-                style = MaterialTheme.typography.displaySmall,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Spacer(Modifier.height(4.dp))
-            AnimatedContent(
-                targetState = count to timedCount,
-                transitionSpec = { fadeIn() togetherWith fadeOut() },
-                label = "count",
-            ) { (n, timed) ->
-                val base = when (n) {
-                    0 -> "Nothing on your mind"
-                    1 -> "1 thing to remember"
-                    else -> "$n things to remember"
-                }
-                val subtitle = if (timed > 0) "$base · $timed timed" else base
-                Text(
-                    subtitle,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        Box(Modifier.offset(x = 8.dp, y = (-4).dp)) {
-            var menuOpen by remember { mutableStateOf(false) }
-            IconButton(onClick = { menuOpen = true }) {
-                Icon(Icons.Rounded.Menu, contentDescription = "Menu")
-            }
-            DropdownMenu(
-                expanded = menuOpen,
-                onDismissRequest = { menuOpen = false },
-                shape = RoundedCornerShape(20.dp),
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            ) {
-                DropdownMenuItem(
-                    text = { Text("History") },
-                    leadingIcon = {
-                        Icon(
-                            painterResource(R.drawable.ic_clock),
-                            contentDescription = null,
-                            modifier = Modifier.size(22.dp),
-                        )
-                    },
-                    onClick = { menuOpen = false; onDoneHistory() },
-                )
-                DropdownMenuItem(
-                    text = { Text("Appearance") },
-                    leadingIcon = { Icon(Icons.Rounded.Settings, contentDescription = null) },
-                    onClick = { menuOpen = false; onAppearance() },
-                )
-            }
-        }
-    }
-}
-
-@Composable
 private fun AppearanceDialog(current: ThemeMode, onPick: (ThemeMode) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Appearance") },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 ThemeMode.entries.forEach { mode ->
                     val selected = mode == current
                     Row(
@@ -751,7 +665,7 @@ private fun AppearanceDialog(current: ThemeMode, onPick: (ThemeMode) -> Unit, on
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(16.dp))
                             .background(
-                                if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
+                                if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
                             )
                             .clickable { onPick(mode) }
                             .padding(horizontal = 12.dp, vertical = 12.dp),
@@ -768,7 +682,7 @@ private fun AppearanceDialog(current: ThemeMode, onPick: (ThemeMode) -> Unit, on
                             Icon(
                                 Icons.Rounded.Check,
                                 contentDescription = "Selected",
-                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(20.dp),
                             )
                         }
@@ -778,15 +692,15 @@ private fun AppearanceDialog(current: ThemeMode, onPick: (ThemeMode) -> Unit, on
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
         shape = RoundedCornerShape(28.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     )
 }
 
 /** Small circle previewing a theme; System is drawn half light, half dark. */
 @Composable
 private fun ThemeSwatch(mode: ThemeMode) {
-    val light = Color(0xFFF4F4F6)
-    val dark = Color(0xFF26272B)
+    val light = Paper
+    val dark = Charcoal
     Box(
         Modifier
             .size(28.dp)
@@ -812,17 +726,25 @@ private fun HistoryScreen(
     onBack: () -> Unit,
     onRestore: (Done) -> Unit,
 ) {
+    var searching by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    fun closeSearch() {
+        searching = false
+        query = ""
+    }
+    BackHandler(searching) { closeSearch() }
+    val matches = history.filter { it.pin.matches(query) }
     val today = startOfDay(0)
     val yesterday = startOfDay(1)
     val thisWeek = startOfDay(6)
-    val todayItems = history.filter { it.doneAt >= today }
-    val yesterdayItems = history.filter { it.doneAt in yesterday until today }
-    val weekItems = history.filter { it.doneAt in thisWeek until yesterday }
-    val earlierItems = history.filter { it.doneAt < thisWeek }
+    val todayItems = matches.filter { it.doneAt >= today }
+    val yesterdayItems = matches.filter { it.doneAt in yesterday until today }
+    val weekItems = matches.filter { it.doneAt in thisWeek until yesterday }
+    val earlierItems = matches.filter { it.doneAt < thisWeek }
     val bottomSafe = bottomSafePadding()
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
-        LazyColumn(
+        LazyColumn(Modifier.imePadding(),
             contentPadding = PaddingValues(
                 start = 20.dp,
                 end = 20.dp,
@@ -832,30 +754,28 @@ private fun HistoryScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item(key = "top") {
-                Column {
-                    IconButton(onClick = onBack, modifier = Modifier.offset(x = (-8).dp)) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
-                    }
-                    Column(Modifier.padding(start = 4.dp, top = 12.dp, bottom = 14.dp)) {
-                        Text(
-                            "History",
-                            style = MaterialTheme.typography.displaySmall,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            when (todayItems.size) {
-                                0 -> "Nothing completed today yet"
-                                1 -> "1 pin completed today"
-                                else -> "${todayItems.size} pins completed today"
-                            },
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                if (searching) {
+                    PinSearch(query, { query = it }, ::closeSearch)
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = onBack, modifier = Modifier.offset(x = (-8).dp)) {
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                        }
+                        Column(Modifier.weight(1f)) {
+                            Text("History", style = MaterialTheme.typography.headlineMedium)
+                            Text("Completed in the last 60 days",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        IconButton(onClick = { searching = true }) {
+                            Icon(Icons.Rounded.Search, "Search history")
+                        }
                     }
                 }
             }
-
+            if (query.isNotBlank() && matches.isEmpty()) {
+                item(key = "no-matches") { EmptyState(true, false) }
+            }
             if (history.isEmpty()) {
                 item(key = "empty") {
                     Column(
@@ -923,8 +843,8 @@ private fun DoneRow(
 ) {
     val ctx = LocalContext.current
     Surface(
-        shape = RoundedCornerShape(26.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(1.dp, hairline),
         modifier = modifier.fillMaxWidth(),
     ) {
@@ -933,23 +853,18 @@ private fun DoneRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
-                Modifier.size(24.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary),
+                Modifier.size(24.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    Icons.Rounded.Check,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.size(16.dp),
-                )
+                Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.size(16.dp))
             }
             Spacer(Modifier.size(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(
                     item.pin.title,
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textDecoration = TextDecoration.LineThrough,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -957,7 +872,7 @@ private fun DoneRow(
                     Text(
                         item.pin.note,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.outline,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -977,15 +892,11 @@ private fun DoneRow(
                 Text(
                     timestamp,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.outline,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            IconButton(onClick = onRestore) {
-                Icon(
-                    Icons.Rounded.Refresh,
-                    contentDescription = "Pin again",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            TextButton(onClick = onRestore) {
+                Text("Restore")
             }
         }
     }
@@ -1010,30 +921,40 @@ private fun Hint(title: String, body: String, action: String, onClick: () -> Uni
     }
 }
 
+private fun Pin.matches(query: String): Boolean {
+    val term = query.trim()
+    return term.isEmpty() || title.contains(term, ignoreCase = true) || note.contains(term, ignoreCase = true)
+}
+
 @Composable
-private fun EmptyState() {
+private fun EmptyState(noMatch: Boolean, timed: Boolean) {
     Column(
-        Modifier.fillMaxWidth().padding(top = 96.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 52.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(
-            Modifier.size(88.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painterResource(R.drawable.ic_pin),
-                contentDescription = null,
-                modifier = Modifier.size(36.dp).rotate(35f),
-                tint = MaterialTheme.colorScheme.onSecondaryContainer,
-            )
+        if (timed) {
+            Icon(painterResource(R.drawable.ic_bell), null, Modifier.size(34.dp),
+                tint = MaterialTheme.colorScheme.primary)
+        } else {
+            PinnedLogo(Modifier.size(48.dp))
         }
-        Spacer(Modifier.height(20.dp))
-        Text("Nothing pinned", style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(14.dp))
         Text(
-            "Tap + to pin something\nyou don't want to forget.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            when {
+                noMatch -> "No matching pins"
+                timed -> "No timed pins"
+                else -> "Nothing pinned yet"
+            },
+            style = MaterialTheme.typography.titleLarge,
+        )
+        Spacer(Modifier.height(5.dp))
+        Text(
+            when {
+                noMatch -> "Try another title or note."
+                timed -> "Tap the bell on a pin to set a reminder."
+                else -> "Create a pin to keep it in your notifications until you’re done."
+            },
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
     }
@@ -1077,7 +998,7 @@ private fun PinRow(
         },
         positionalThreshold = { width -> width * 0.55f },
     )
-    val shape = RoundedCornerShape(26.dp)
+    val shape = RoundedCornerShape(22.dp)
     val borderColor by animateColorAsState(
         targetValue = if (dragging) MaterialTheme.colorScheme.primary else hairline,
         label = "cardBorder",
@@ -1103,100 +1024,74 @@ private fun PinRow(
         Surface(
             onClick = onClick,
             shape = shape,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
             border = BorderStroke(if (dragging) 1.5.dp else 1.dp, borderColor),
             modifier = Modifier.fillMaxWidth(),
         ) {
             Row(
-                Modifier.padding(start = 20.dp, end = 10.dp, top = 18.dp, bottom = 18.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                Modifier.padding(start = 6.dp, end = 6.dp, top = 12.dp, bottom = 12.dp),
+                verticalAlignment = Alignment.Top,
             ) {
-                Column(Modifier.weight(1f)) {
+                CheckCircle(checked, pin.title) { if (!checked) onRequestDone() }
+                val target = pin.remindAt?.takeIf { it > now }
+                Column(Modifier.weight(1f).padding(start = 4.dp, top = 11.dp, bottom = 7.dp)) {
                     Text(
-                        pin.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
+                        pin.title, style = MaterialTheme.typography.titleMedium,
+                        maxLines = 4, overflow = TextOverflow.Ellipsis,
                         textDecoration = if (checked) TextDecoration.LineThrough else null,
                     )
                     if (pin.note.isNotBlank()) {
-                        Spacer(Modifier.height(3.dp))
+                        Spacer(Modifier.height(4.dp))
                         Text(
-                            pin.note,
-                            style = MaterialTheme.typography.bodyMedium,
+                            pin.note, style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis,
+                            maxLines = 3, overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    Spacer(Modifier.height(10.dp))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(
-                            formatPinnedAgo(pin.created, now),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.outline,
-                        )
-                        val remindAt = pin.remindAt
-                        if (remindAt != null && remindAt > now) {
-                            Surface(
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f),
-                                modifier = Modifier
-                                    .clip(CircleShape)
-                                    .clickable(onClick = onReminderClick),
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                ) {
-                                    Icon(
-                                        Icons.Rounded.Notifications,
-                                        contentDescription = "Edit reminder",
-                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier.size(12.dp),
-                                    )
-                                    Text(
-                                        Reminders.formatBadge(ctx, remindAt, now),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    )
-                                }
-                            }
+                    Spacer(Modifier.height(6.dp))
+                    if (target == null) {
+                        Text(formatPinnedAgo(pin.created, now), style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else {
+                        Row(
+                            Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer)
+                                .clickable(onClickLabel = "Edit reminder", onClick = onReminderClick)
+                                .padding(horizontal = 10.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            Icon(painterResource(R.drawable.ic_clock), null, Modifier.size(14.dp),
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                            Text(Reminders.formatBadge(ctx, target, now),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer)
                         }
                     }
                 }
-                CheckCircle(checked) { if (!checked) onRequestDone() }
+                IconButton(onClick = onReminderClick) {
+                    val active = target != null
+                    Icon(painterResource(R.drawable.ic_bell),
+                        if (active) "Edit reminder" else "Set reminder",
+                        modifier = Modifier.size(21.dp),
+                        tint = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
+                }
             }
         }
     }
 }
 
 @Composable
-private fun CheckCircle(checked: Boolean, onClick: () -> Unit) {
-    val fill by animateColorAsState(
-        if (checked) MaterialTheme.colorScheme.primary else Color.Transparent, label = "fill"
-    )
-    val ring by animateColorAsState(
-        if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, label = "ring"
-    )
-    IconButton(onClick = onClick) {
+private fun CheckCircle(checked: Boolean, title: String, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val fill by animateColorAsState(if (checked) colors.secondary else Color.Transparent, label = "fill")
+    val ring by animateColorAsState(if (checked) colors.secondary else colors.outline, label = "ring")
+    IconButton(onClick = onClick, modifier = Modifier.semantics { contentDescription = "Mark $title done" }) {
         Box(
-            Modifier.size(28.dp).clip(CircleShape).background(fill).border(2.dp, ring, CircleShape),
+            Modifier.size(24.dp).clip(CircleShape).background(fill).border(2.dp, ring, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             AnimatedVisibility(checked, enter = scaleIn() + fadeIn(), exit = fadeOut()) {
-                Icon(
-                    Icons.Rounded.Check,
-                    contentDescription = "Mark done",
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.size(18.dp),
-                )
+                Icon(Icons.Rounded.Check, null, tint = colors.onSecondary, modifier = Modifier.size(18.dp))
             }
         }
     }
@@ -1287,6 +1182,7 @@ private fun Composer(
                 border = BorderStroke(1.dp, hairline),
                 modifier = Modifier
                     .fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.statusBars)
                     .offset { IntOffset(0, dragY.value.roundToInt()) }
                     .draggable(
                         orientation = Orientation.Vertical,
@@ -1305,7 +1201,8 @@ private fun Composer(
                 Column(
                     Modifier
                         .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
-                        .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 18.dp)
+                        .verticalScroll(rememberScrollState())
+                        .padding(start = 22.dp, end = 22.dp, top = 10.dp, bottom = 24.dp)
                 ) {
                     Box(
                         Modifier.align(Alignment.CenterHorizontally)
@@ -1313,17 +1210,21 @@ private fun Composer(
                             .clip(CircleShape)
                             .background(MaterialTheme.colorScheme.outlineVariant)
                     )
-                    Spacer(Modifier.height(18.dp))
-                    Text(
-                        if (initial == null) "New pin" else "Edit pin",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(6.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        PinnedLogo(Modifier.size(26.dp))
+                        Spacer(Modifier.size(6.dp))
+                        Text(if (initial == null) "New pin" else "Edit pin",
+                            style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                        IconButton(onClick = { close(onDismiss) }) {
+                            Icon(Icons.Rounded.Close, contentDescription = "Cancel")
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
                     Field(
                         value = title,
                         onChange = { title = it },
-                        placeholder = "What should you remember?",
+                        placeholder = "What do you want to pin?",
                         style = MaterialTheme.typography.headlineSmall,
                         modifier = Modifier.focusRequester(titleFocus),
                         imeAction = ImeAction.Next,
@@ -1337,17 +1238,20 @@ private fun Composer(
                         style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier.focusRequester(noteFocus),
                     )
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(20.dp))
+                    androidx.compose.material3.HorizontalDivider(color = hairline)
+                    Spacer(Modifier.height(8.dp))
 
                     // Full-screen reminder selector
                     Row(
+                        Modifier.heightIn(min = 44.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Icon(
-                            Icons.Rounded.Notifications,
+                            painterResource(R.drawable.ic_bell),
                             contentDescription = null,
-                            modifier = Modifier.size(14.dp),
+                            modifier = Modifier.size(18.dp),
                             tint = if (reminder is ReminderOption.Off) {
                                 MaterialTheme.colorScheme.onSurfaceVariant
                             } else {
@@ -1370,18 +1274,12 @@ private fun Composer(
                             modifier = Modifier.weight(1f),
                         )
                         if (reminder !is ReminderOption.Off) {
-                            Icon(
-                                Icons.Rounded.Close,
-                                contentDescription = "Clear reminder",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier
-                                    .size(18.dp)
-                                    .clip(CircleShape)
-                                    .clickable { reminder = ReminderOption.Off },
-                            )
+                            IconButton(onClick = { reminder = ReminderOption.Off }) {
+                                Icon(Icons.Rounded.Close, "Clear reminder", Modifier.size(19.dp))
+                            }
                         }
                     }
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(4.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -1445,14 +1343,14 @@ private fun Composer(
                         if (initial != null) {
                             TextButton(onClick = { close(onRequestDone) }) { Text("Mark done") }
                         }
-                        Spacer(Modifier.weight(1f))
                         Button(
+                            modifier = Modifier.weight(1f).heightIn(min = 52.dp),
                             onClick = { close { onSave(title.text.trim(), note.text.trim(), resolveReminder()) } },
                             enabled = title.text.isNotBlank(),
-                            shape = RoundedCornerShape(16.dp),
-                            contentPadding = PaddingValues(horizontal = 28.dp, vertical = 14.dp),
+                            shape = CircleShape,
                         ) {
-                            Text(if (initial == null) "Pin it" else "Save")
+                            Text(if (initial == null) "Pin it" else "Save changes",
+                                style = MaterialTheme.typography.titleMedium)
                         }
                     }
                 }
@@ -1503,7 +1401,7 @@ private fun ReminderActionPill(
             .clickable(onClick = onClick),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier.heightIn(min = 48.dp).padding(horizontal = 10.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
         ) {
@@ -1568,12 +1466,11 @@ internal fun SelectTimeCard(
 
     Surface(
         shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        tonalElevation = 6.dp,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.padding(24.dp),
+            modifier = Modifier.verticalScroll(rememberScrollState()).padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
@@ -1668,12 +1565,11 @@ internal fun CustomTimerCard(
 
     Surface(
         shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        tonalElevation = 6.dp,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.padding(24.dp),
+            modifier = Modifier.verticalScroll(rememberScrollState()).padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
@@ -1809,7 +1705,7 @@ private fun ReminderChip(
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant
             },
-            modifier = Modifier.fillMaxWidth().padding(vertical = 9.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 13.dp),
         )
     }
 }
@@ -1843,7 +1739,7 @@ private fun QuickReminderDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Change reminder") },
+        title = { Text(if (pin.remindAt == null) "Set reminder" else "Change reminder") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
@@ -1853,6 +1749,10 @@ private fun QuickReminderDialog(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+                pin.remindAt?.let {
+                    Text("Scheduled for ${Reminders.formatTarget(ctx, it)}",
+                        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1904,7 +1804,7 @@ private fun QuickReminderDialog(
             }
         },
         shape = RoundedCornerShape(28.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     )
 }
 
@@ -1928,7 +1828,7 @@ private fun ConfirmDone(pin: Pin, onConfirm: () -> Unit, onDismiss: () -> Unit) 
             TextButton(onClick = onDismiss) { Text("Cancel") }
         },
         shape = RoundedCornerShape(28.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     )
 }
 
@@ -1948,6 +1848,7 @@ private fun Field(
         value = value,
         onValueChange = onChange,
         modifier = modifier.fillMaxWidth(),
+        maxLines = if (imeAction == ImeAction.Next) 3 else 5,
         textStyle = style.copy(color = MaterialTheme.colorScheme.onSurface),
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         keyboardOptions = KeyboardOptions(
@@ -1964,7 +1865,7 @@ private fun Field(
                     Text(
                         placeholder,
                         style = style,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 inner()

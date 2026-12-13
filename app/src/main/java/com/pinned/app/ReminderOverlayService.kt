@@ -101,7 +101,6 @@ class ReminderOverlayService : Service(), LifecycleOwner, ViewModelStoreOwner, S
                         }
                         FullScreenReminder(
                             pin = pin,
-                            theme = themeMode,
                             vibrating = vibrating,
                             onSilence = { stopVibration() },
                             onSnoozeUntil = { target, label -> snoozeUntil(pin, target, label) },

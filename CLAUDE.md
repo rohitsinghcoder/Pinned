@@ -10,7 +10,9 @@ phone (OnePlus 15, Termux).
 - `~/bin/adb-connect` prefers `localhost:5555` (works offline); if unreachable (e.g. after reboot), it auto-discovers the Wireless Debugging port via mDNS (`_adb-tls-connect._tcp.local`), connects, and promotes it to `tcpip 5555`. No manual port typing needed as long as Wireless Debugging is on.
 
 ## Layout (`app/src/main/java/com/pinned/app/`)
-- `MainActivity.kt` — all UI: list (drag to reorder, confirm-before-done, tappable reminder badges), composer panel attached to the keyboard (with full-screen reminder presets, Google Clock time dial & custom timer numpad), History (60-day retention), appearance (System/Light/Dark/AMOLED), Share-to-Pin.
+- `MainActivity.kt` — list (drag to reorder, confirm-before-done, tappable reminder badges), composer panel attached to the keyboard (with full-screen reminder presets, Google Clock time dial & custom timer numpad), History (60-day retention), appearance (System/Light/Dark/AMOLED), Share-to-Pin.
+- `Board.kt` — header, daily summary, search and filters.
+- `Theme.kt` — warm light, charcoal, AMOLED and system themes shared by the app and reminder overlay.
 - `Notifier.kt` — ongoing notifications; `sync()` re-posts missing pins and refreshes pins ≥24h old to prevent ColorOS's 72h auto-timeout from expiring them.
 - `Receivers.kt` — re-post on swipe (plus sibling healing), restore after boot/app update, and 6h `SyncJobService` (`JobScheduler`) watchdog.
 - `Reminders.kt` — exact-alarm scheduling (`setAlarmClock`), clean button-free lock-screen full-screen notifications, and routing unlocked reminders to `ReminderOverlayService`.

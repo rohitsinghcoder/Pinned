@@ -13,7 +13,9 @@ Minimal Android app that pins reminders directly into your notification shade an
 - **Timed full-screen reminders** — Set a quick preset, pick a time on the clock dial, or enter a custom timer. When it fires, Pinned shows a full-screen vibration-only alert (over the lock screen or over your active app) with tap-to-silence, snooze (`+5m`, `+10m`, `+15m`, or custom), *Keep pinned*, and a 0.8s *Hold to mark done* button to prevent accidental dismissal.
 - **1-tap Quick Settings tile** — Add the **Pinned** tile to your Quick Settings shade to pin a thought from anywhere and see your active pin count.
 - **Share-to-Pin** — Select text or a link in any app and share it directly to **Pinned**.
-- **Clean, fast UI** — Keyboard-attached composer, long-press drag to reorder, confirm-before-done, 60-day completed history, and four appearance modes (**System**, **Light**, **Dark**, and **AMOLED black**).
+- **Find a pin** — Search titles and notes, or tap **Timed** to see upcoming reminders. Tap the bell on a pin to set or change a reminder.
+- **Organize pins** — Hold and drag a card in **All pins** to move it. Tap the circle or swipe to complete it. **History** lets you search and restore pins from the past 60 days.
+- **Appearance** — Tap the half-filled circle at the top right to choose System, Light, Dark (warm charcoal), or AMOLED black.
 
 ## Download & Install (Android 8.0+)
 
