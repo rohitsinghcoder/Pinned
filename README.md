@@ -6,6 +6,23 @@ Minimal Android app that pins reminders directly into your notification shade an
 
 [![Download Latest APK](https://img.shields.io/github/v/release/rohitsinghcoder/Pinned?label=Download%20APK&style=for-the-badge)](https://github.com/rohitsinghcoder/Pinned/releases/latest)
 
+<p align="center">
+  <img src="docs/screens/cover.webp" width="820" alt="Pinned on Android">
+</p>
+
+These sample reminders show the list, the timer picker and the notification shade. The images are cropped to keep personal reminders private.
+
+<details>
+<summary>View 4 screenshots</summary>
+
+<p align="center">
+  <a href="docs/screens/pinned-light.webp"><img src="docs/screens/pinned-light.webp" width="30%" alt="Light theme with sample reminders"></a>
+  <a href="docs/screens/pinned-dark.webp"><img src="docs/screens/pinned-dark.webp" width="30%" alt="Dark theme with sample reminders"></a>
+  <a href="docs/screens/pinned-add.webp"><img src="docs/screens/pinned-add.webp" width="46%" alt="New reminder with a timer"></a>
+  <a href="docs/screens/pinned-alert.webp"><img src="docs/screens/pinned-alert.webp" width="46%" alt="Sample reminders in the notification shade"></a>
+</p>
+</details>
+
 ## Features
 
 - **Persistent pinned notifications** — Swipe a pin away (or hit *Clear All*) and it quietly re-posts itself until you mark it done in the app.
