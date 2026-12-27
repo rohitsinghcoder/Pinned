@@ -7,21 +7,35 @@ Minimal Android app that pins reminders directly into your notification shade an
 [![Download Latest APK](https://img.shields.io/github/v/release/rohitsinghcoder/Pinned?label=Download%20APK&style=for-the-badge)](https://github.com/rohitsinghcoder/Pinned/releases/latest)
 
 <p align="center">
-  <img src="docs/screens/cover.webp" width="820" alt="Pinned on Android">
+  <img src="docs/screens/cover.webp" width="720" alt="Pinned on Android showing the active reminders list and new timed reminder sheet">
 </p>
 
 These sample reminders show the list, the timer picker and the notification shade. The images are cropped to keep personal reminders private.
 
-<details>
-<summary>View 4 screenshots</summary>
+<table>
+  <tr>
+    <td align="center" valign="bottom" width="240">
+      <a href="docs/screens/pinned-light.webp"><img src="docs/screens/pinned-light.webp" width="210" alt="Pinned light theme showing active sample reminders and a timed reminder badge"></a><br>
+      <sub><b>Light theme</b><br>Active pins &amp; timed badge</sub>
+    </td>
+    <td align="center" valign="bottom" width="240">
+      <a href="docs/screens/pinned-dark.webp"><img src="docs/screens/pinned-dark.webp" width="210" alt="Pinned dark theme showing active sample reminders with a countdown badge"></a><br>
+      <sub><b>Dark theme</b><br>Warm charcoal list &amp; countdown</sub>
+    </td>
+    <td align="center" valign="bottom" width="240">
+      <a href="docs/screens/pinned-add.webp"><img src="docs/screens/pinned-add.webp" width="210" alt="New pin bottom sheet with quick timer presets, date and time picker, and custom timer"></a><br>
+      <sub><b>New reminder</b><br>Quick presets &amp; custom timer</sub>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="3" align="center">
+      <a href="docs/screens/pinned-alert.webp"><img src="docs/screens/pinned-alert.webp" width="640" alt="Android notification shade showing three persistent sample reminders pinned by Pinned"></a><br>
+      <sub><b>Notification shade</b> · Sample reminders stay pinned until marked done</sub>
+    </td>
+  </tr>
+</table>
 
-<p align="center">
-  <a href="docs/screens/pinned-light.webp"><img src="docs/screens/pinned-light.webp" width="30%" alt="Light theme with sample reminders"></a>
-  <a href="docs/screens/pinned-dark.webp"><img src="docs/screens/pinned-dark.webp" width="30%" alt="Dark theme with sample reminders"></a>
-  <a href="docs/screens/pinned-add.webp"><img src="docs/screens/pinned-add.webp" width="46%" alt="New reminder with a timer"></a>
-  <a href="docs/screens/pinned-alert.webp"><img src="docs/screens/pinned-alert.webp" width="46%" alt="Sample reminders in the notification shade"></a>
-</p>
-</details>
+[View Pinned in the portfolio ↗](https://rohit-singh-dev.vercel.app/#project/Pinned)
 
 ## Features
 
